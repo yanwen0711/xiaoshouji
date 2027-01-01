@@ -346,3 +346,54 @@ body{background:#1a1a1a;display:flex;justify-content:center;align-items:center;h
 <div class="modal-overlay" id="confirmModal"><div class="modal-box"><div class="modal-title" id="mTitle">确认</div><div class="modal-text" id="mText"></div><div class="modal-btns"><button class="cancel" onclick="closeModal()">取消</button><button class="confirm" id="mOk">确认</button></div></div></div>
 <div id="viewer"><button class="close-viewer" onclick="closeViewer()">×</button><img id="viewerImg" alt="" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"></div>
 </div>
+<script>
+var $=function(id){return document.getElementById(id)};
+var DEFAULT_WALL="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/BAEFbs3Y0oXISexaVPucSjjJnbh";
+var BLANK_IMG='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+var store={get:function(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){try{localStorage.removeItem('wx_cover')}catch(e2){}try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e3){return false}}},del:function(k){try{localStorage.removeItem(k)}catch(e){}}};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+var toastTimer=null;
+function showToast(msg){var el=$('music-toast');el.textContent=msg;el.style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(function(){el.style.opacity=0},1700)}
+var WEEK=['SUN','MON','TUE','WED','THU','FRI','SAT'];
+function pad(n){return n<10?'0'+n:''+n}
+function displayNow(){var d=new Date();if(cfg.clock&&cfg.clock.on){d.setHours(cfg.clock.h,cfg.clock.m,0,0)}return d}
+function tickTime(){var d=displayNow();var hm=pad(d.getHours())+':'+pad(d.getMinutes());Array.prototype.forEach.call(document.querySelectorAll('.js-time'),function(n){n.textContent=hm});var c=document.querySelector('.js-clock');if(c)c.textContent=hm;var dt=document.querySelector('.js-date');if(dt)dt.textContent=(d.getMonth()+1)+'月'+d.getDate()+'日 '+WEEK[d.getDay()]+' · 多云 24°C'}
+var stack=[];
+function openPage(id,keep){var el=$(id);if(!el)return;if(!keep&&stack.indexOf(id)===-1)stack.push(id);Array.prototype.forEach.call(document.querySelectorAll('.page'),function(p){if(p.id!=='home-page')p.classList.remove('active')});var home=$('home-page');if(home)home.classList.toggle('home-hidden',id!=='home-page');el.classList.add('active');if(id==='wechat-page')renderChat(false);if(id==='album-page')renderAlbum();if(id==='music-page')renderTracks();if(id==='couple-page')renderCouple()}
+function closePage(){var id=stack.pop();if(id)$(id).classList.remove('active');var prev=stack[stack.length-1];if(prev)$(prev).classList.add('active');else if($('home-page'))$('home-page').classList.remove('home-hidden');togglePanel(false);toggleMenu(false);closeComposer()}
+document.addEventListener('click',function(e){if(e.target.closest('[data-back]'))closePage()});
+var okHandler=null;
+function askConfirm(title,text,onOk){$('mTitle').textContent=title;$('mText').textContent=text;okHandler=onOk;$('confirmModal').classList.add('show')}
+function closeModal(){$('confirmModal').classList.remove('show');okHandler=null}
+$('mOk').addEventListener('click',function(){var fn=okHandler;closeModal();if(fn)fn()});
+function openViewer(src){$('viewerImg').src=src;$('viewer').classList.add('show')}
+function closeViewer(){$('viewer').classList.remove('show');$('viewerImg').src=BLANK_IMG}
+var DEFAULT_PERSONA='你是闻淮言，一个话不多、很温柔的男人，正待在家里的厨房给她做饭。你叫她“小乖”。回复要像微信聊天：口语、简短，一次最多两三句，不用表情符号，不列清单，不解释设定。她说想你，你就自然接住；她问你在做什么，就说厨房里的事。不要重复她的话。';
+var cfg=store.get('wx_cfg',null)||{name:'哥哥',apiUrl:'',apiKey:'',apiModel:'gpt-4o-mini',persona:DEFAULT_PERSONA,gray:60,clock:{on:false,h:9,m:41},sign:'今天也在等你回家。'};
+if(!cfg.clock)cfg.clock={on:false,h:9,m:41};
+if(!cfg.sign)cfg.sign='今天也在等你回家。';
+function saveCfg(){store.set('wx_cfg',cfg)}
+function applyGray(){$('phone-bg').style.filter='grayscale('+cfg.gray+'%) contrast(95%)';$('grayVal').textContent=cfg.gray+'%';$('grayRange').value=cfg.gray}
+function applyCfg(){$('apiUrl').value=cfg.apiUrl;$('apiKey').value=cfg.apiKey;$('apiModel').value=cfg.apiModel;$('personaInput').value=cfg.persona;$('pName').value=cfg.name;Array.prototype.forEach.call(document.querySelectorAll('.js-name'),function(n){n.textContent=cfg.name});applyGray();syncClockUI();$('signInput').value=cfg.sign;$('mcSign').textContent=cfg.sign;applyAvatars();applyChatBg(store.get('wx_chatbg',''))}
+$('pName').addEventListener('input',function(){cfg.name=this.value.trim()||'他';saveCfg();Array.prototype.forEach.call(document.querySelectorAll('.js-name'),function(n){n.textContent=cfg.name})});
+$('apiUrl').addEventListener('input',function(){cfg.apiUrl=this.value.trim();saveCfg();$('apiState').textContent='未测试'});
+$('apiKey').addEventListener('input',function(){cfg.apiKey=this.value.trim();saveCfg();$('apiState').textContent='未测试'});
+$('apiModel').addEventListener('input',function(){cfg.apiModel=this.value.trim();saveCfg()});
+$('personaInput').addEventListener('input',function(){cfg.persona=this.value;saveCfg()});
+$('grayRange').addEventListener('input',function(){cfg.gray=+this.value;saveCfg();applyGray()});
+function apiEndpoint(){var u=(cfg.apiUrl||'').trim().replace(/\/+$/,'');if(!u)return'';if(/\/chat\/completions$/.test(u))return u;if(/\/v1$/.test(u))return u+'/chat/completions';return u+'/v1/chat/completions'}
+function callAI(text){return new Promise(function(resolve){var ep=apiEndpoint();if(!ep||!cfg.apiKey){resolve(null);return}var body={model:cfg.apiModel||'gpt-4o-mini',temperature:.7,max_tokens:120,messages:[{role:'system',content:cfg.persona||DEFAULT_PERSONA},{role:'user',content:text}]};var timer=setTimeout(function(){resolve(null)},12000);fetch(ep,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+cfg.apiKey},body:JSON.stringify(body)}).then(function(res){clearTimeout(timer);if(!res.ok){resolve(null);return}res.json().then(function(d){var c=d&&d.choices&&d.choices[0];var txt=c?((c.message&&c.message.content)||c.text||''):'';resolve(String(txt).trim()||null)}).catch(function(){resolve(null)})}).catch(function(){clearTimeout(timer);resolve(null)})})}
+function testApi(){if(!apiEndpoint()||!cfg.apiKey){$('apiState').textContent='先填地址和密钥';return}$('apiState').textContent='正在连…';callAI('在吗').then(function(r){$('apiState').textContent=r?('通了 · '+r.slice(0,18)):'没连上，会先用本地回复'})}
+function applyWall(data){$('phone-bg').style.backgroundImage='url('+(data||DEFAULT_WALL)+')';$('wallState').textContent=data?'已设置':'默认'}
+function pickWall(){$('wallFile').click()}
+function resetWall(){store.del('wx_wall');applyWall('');showToast('壁纸已恢复')}
+function shrink(file,maxEdge,cb){var fr=new FileReader();fr.onload=function(){var img=new Image();img.onload=function(){var s=Math.min(1,maxEdge/Math.max(img.width,img.height));var w=Math.round(img.width*s),h=Math.round(img.height*s);var cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').drawImage(img,0,0,w,h);cb(cv.toDataURL('image/jpeg',.8))};img.onerror=function(){cb(null)};img.src=fr.result};fr.readAsDataURL(file)}
+function applyAvatars(){var his=store.get('wx_hisAvatar',''),my=store.get('wx_myAvatar','');var nodes=document.querySelectorAll('.msg-avatar');for(var i=0;i<nodes.length;i++){var isMe=nodes[i].getAttribute('data-me')==='1';var data=isMe?my:his;nodes[i].style.backgroundImage=data?('url('+data+')'):'';nodes[i].textContent=''}if($('hisPrev'))$('hisPrev').style.backgroundImage=his?'url('+his+')':'';if($('myPrev'))$('myPrev').style.backgroundImage=my?'url('+my+')':''}
+function pickAvatar(who){pendingWho=who;$('avatarFile').click()}
+var pendingWho='his';
+$('avatarFile').addEventListener('change',function(){var f=this.files&&this.files[0];this.value='';if(!f)return;shrink(f,320,function(data){if(!data){showToast('这张图读不了');return}var key=pendingWho==='my'?'wx_myAvatar':'wx_hisAvatar';if(!store.set(key,data)){showToast('空间不够');return}applyAvatars();renderChat(false);showToast('头像已更换')})});
+function applyChatBg(data){$('chatList').style.backgroundImage=data?'url('+data+')':''}
+function pickChatBg(){$('chatBgFile').click()}
+function resetChatBg(){store.del('wx_chatbg');applyChatBg('');showToast('聊天背景已恢复')}
+$('chatBgFile').addEventListener('change',function(){var f=this.files&&this.files[0];this.value='';if(!f)return;shrink(f,1200,function(data){if(!data){showToast('这张图读不了');return}if(!store.set('wx_chatbg',data)){showToast('空间不够');return}applyChatBg(data);showToast('聊天背景已更换')})});
+function togglePanel(open){$('chatPanel').classList.toggle('show',!!open)}
