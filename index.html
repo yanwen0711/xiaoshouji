@@ -267,3 +267,82 @@ body{background:#1a1a1a;display:flex;justify-content:center;align-items:center;h
 <input class="file-input" type="file" accept="image/*" id="chatBgFile">
 </div>
 </div>
+<div class="page" id="memo-page">
+<div class="status-bar"><span class="js-time">09:41</span><span>100%</span></div>
+<div class="nav-bar"><button class="back-btn" data-back>‹ 返回</button><span class="nav-title">备忘录</span></div>
+<div class="memo-list" id="memoList"></div>
+</div>
+<div class="page" id="memory-page">
+<div class="status-bar"><span class="js-time">09:41</span><span>100%</span></div>
+<div class="nav-bar"><button class="back-btn" data-back>‹ 返回</button><span class="nav-title">记忆</span></div>
+<div class="tl" id="tlList"></div>
+</div>
+<div class="page" id="album-page">
+<div class="status-bar"><span class="js-time">09:41</span><span>100%</span></div>
+<div class="nav-bar"><button class="back-btn" data-back>‹ 返回</button><span class="nav-title">相册</span></div>
+<div class="album-toolbar"><span id="albumCount">0 张</span><div class="spacer"></div><button class="upload-btn" onclick="pickPhotos()">＋ 添加照片</button></div>
+<div class="album-grid" id="albumGrid"></div>
+<input class="file-input" type="file" accept="image/*" multiple id="photoFile">
+</div>
+<div class="page" id="music-page">
+<div class="status-bar"><span class="js-time">09:41</span><span>100%</span></div>
+<div class="nav-bar"><button class="back-btn" data-back>‹ 返回</button><span class="nav-title">音乐</span></div>
+<div class="music-wrap">
+<div class="music-head"><h2>厨房里的歌单</h2><p>4 首 · 都是他做饭时放的</p></div>
+<div class="music-list" id="trackList"></div>
+</div>
+</div>
+<div class="page" id="couple-page">
+<div class="status-bar"><span class="js-time">09:41</span><span>100%</span></div>
+<div class="nav-bar"><button class="back-btn" data-back>‹ 返回</button><span class="nav-title">情侣空间</span></div>
+<div class="couple">
+<div class="couple-hero"><div class="label">在一起</div><div class="days" id="daysCount">—</div><div class="unit">天</div><div class="since">自 2021 年 5 月 11 日</div></div>
+<div class="couple-grid">
+<div class="couple-card"><div class="k">下一个纪念日</div><div class="v" id="annivLeft">—</div><div class="s">还剩 · 天</div></div>
+<div class="couple-card"><div class="k">今日</div><div class="v" id="todayDate">—</div><div class="s">多云，24°C</div></div>
+</div>
+<div class="notes"><h3>留下的话</h3><div id="noteList"></div></div>
+</div>
+</div>
+<div class="page" id="settings-page">
+<div class="status-bar"><span class="js-time">09:41</span><span>100%</span></div>
+<div class="nav-bar"><button class="back-btn" data-back>‹ 返回</button><span class="nav-title">设置</span></div>
+<div class="settings-list">
+<div class="setting-item"><label>接口地址</label><input type="url" id="apiUrl" placeholder="https://api.openai.com/v1"><div class="hint">留空走本地回复。</div></div>
+<div class="setting-item"><label>密钥</label><input type="password" id="apiKey" placeholder="sk-..."></div>
+<div class="setting-item"><label>模型</label><input type="text" id="apiModel" placeholder="gpt-4o-mini"></div>
+<div class="setting-item"><label>人设</label><textarea id="personaInput"></textarea></div>
+<div class="setting-item"><label>连接</label><button class="upload-btn" onclick="testApi()">测试一下</button><div class="hint" id="apiState">未测试</div></div>
+<div class="setting-item"><label>手机时间 <span id="clockState" style="font-size:11px;color:#aaa">跟随系统</span></label><div style="display:flex;gap:8px;width:100%"><button class="upload-btn" id="clockBtn" onclick="toggleClock()">改为手动</button><input type="time" id="clockInput" value="09:41" style="flex:1"></div></div>
+<div class="setting-item"><label>个性签名</label><input type="text" id="signInput" maxlength="30"></div>
+<div class="setting-item"><label>壁纸 <span id="wallState" style="font-size:11px;color:#aaa">默认</span></label><div style="display:flex;gap:8px"><button class="upload-btn" onclick="pickWall()">选择图片</button><button class="upload-btn" style="background:#eee;color:#888" onclick="resetWall()">恢复</button></div><input class="file-input" type="file" accept="image/*" id="wallFile"></div>
+<div class="setting-item"><label>界面灰度 <span id="grayVal" style="font-size:11px;color:#aaa">60%</span></label><input type="range" id="grayRange" min="0" max="100" value="60"></div>
+<div class="setting-item" style="display:block"><button class="btn-danger" onclick="confirmClearChat()">清空聊天记录</button></div>
+<div class="setting-item" style="display:block"><button class="btn-danger" onclick="confirmClearAlbum()">清空全部照片</button></div>
+</div>
+</div>
+<div class="page" id="contacts-page">
+<div class="status-bar"><span class="js-time">09:41</span><span>100%</span></div>
+<div class="nav-bar"><button class="back-btn" data-back>‹ 返回</button><span class="nav-title">通讯录</span></div>
+<div class="contacts" id="contactList"></div>
+</div>
+<div class="page" id="moments-page">
+<div class="status-bar"><span class="js-time">09:41</span><span>100%</span></div>
+<div class="nav-bar"><button class="back-btn" data-back>‹ 返回</button><span class="nav-title">朋友圈</span><button class="nav-more-btn" onclick="openComposer()">✎</button></div>
+<div class="mo-scroll">
+<div class="moments-cover" id="moCover"><div class="mc-mask"></div><div class="mc-me"><div class="mc-namebox"><div class="mc-name">我</div><div class="mc-sign" id="mcSign"></div></div><div class="mc-avatar" id="mcAvatar" onclick="pickCover()"></div></div></div>
+<div class="mo-pad"></div>
+<div class="feed" id="moFeed"></div>
+<div style="padding:16px 0 30px;text-align:center;font-size:11px;color:#c0c0c0">— 到底了 —</div>
+</div>
+<div class="composer" id="composer">
+<div class="comp-head"><button class="comp-toggle" onclick="closeComposer()">取消</button><span>发表朋友圈</span><button class="comp-pub off" id="pubBtn" onclick="publishMoment()">发表</button></div>
+<textarea id="compText" placeholder="这一刻的想法…"></textarea>
+<div class="comp-row"><button class="comp-toggle" onclick="pickMoPhoto()">＋ 图片</button><div class="comp-thumb" id="compThumb"></div><div style="flex:1"></div><button class="comp-toggle" id="pinBtn" onclick="togglePin()">置顶</button></div>
+<input class="file-input" type="file" accept="image/*" id="moPhotoFile">
+</div>
+</div>
+<div id="music-toast"></div>
+<div class="modal-overlay" id="confirmModal"><div class="modal-box"><div class="modal-title" id="mTitle">确认</div><div class="modal-text" id="mText"></div><div class="modal-btns"><button class="cancel" onclick="closeModal()">取消</button><button class="confirm" id="mOk">确认</button></div></div></div>
+<div id="viewer"><button class="close-viewer" onclick="closeViewer()">×</button><img id="viewerImg" alt="" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"></div>
+</div>
